@@ -425,15 +425,20 @@ int LaserdockDevicePrivate::sdescription(char* buffer, int bufferSize)
     }
 
     //  print our devices
-    int bc = sprintf_s(buffer, bufferSize, "0x%04x 0x%04x", device_descriptor.idVendor, device_descriptor.idProduct);
+    int bc = snprintf(buffer, bufferSize, "0x%04x 0x%04x", device_descriptor.idVendor, device_descriptor.idProduct);
 
     // Print the device manufacturer string
     char manufacturer[256] = " ";
     if (device_descriptor.iManufacturer) {
         libusb_get_string_descriptor_ascii(devh_ctl, device_descriptor.iManufacturer,
             (unsigned char*)manufacturer, sizeof(manufacturer));
-        
-        bc += sprintf_s(buffer, bufferSize, "%s %s", buffer, manufacturer);
+
+        if (bc >= 0 && bc < bufferSize) {
+            int appended = snprintf(buffer + bc, bufferSize - bc, " %s", manufacturer);
+            if (appended > 0) {
+                bc += appended;
+            }
+        }
     }
     
     return bc;

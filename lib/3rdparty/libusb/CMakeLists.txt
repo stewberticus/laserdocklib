@@ -21,7 +21,16 @@ if(WIN32)
 endif()
 
 if(APPLE)
-    set_property(TARGET libusb PROPERTY IMPORTED_LOCATION ${CMAKE_CURRENT_LIST_DIR}/lib/mac/libusb-1.0.0.dylib)
+    find_library(LIBUSB_SYSTEM_LIBRARY
+        NAMES usb-1.0 libusb-1.0
+        PATHS /opt/homebrew/lib /usr/local/lib
+    )
+
+    if(LIBUSB_SYSTEM_LIBRARY)
+        set_property(TARGET libusb PROPERTY IMPORTED_LOCATION ${LIBUSB_SYSTEM_LIBRARY})
+    else()
+        set_property(TARGET libusb PROPERTY IMPORTED_LOCATION ${CMAKE_CURRENT_LIST_DIR}/lib/mac/libusb-1.0.0.dylib)
+    endif()
 endif()
 
 if("${CMAKE_CXX_COMPILER_ID}" STREQUAL "GNU")
